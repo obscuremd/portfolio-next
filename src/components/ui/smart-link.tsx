@@ -12,7 +12,7 @@ type Props = Omit<ComponentProps<"a">, "href"> & { href: string; children: React
  * links too, since the router cannot render them.
  */
 export function SmartLink({ href, children, ...rest }: Props) {
-  if (isExternal(href) || href.startsWith("/api/")) {
+  if (isExternal(href) || href.startsWith("/api/") || rest.target === "_blank") {
     const newTab = !href.startsWith("mailto:") && !href.startsWith("tel:");
     return (
       <a href={href} {...(newTab ? { target: "_blank", rel: "noopener noreferrer" } : {})} {...rest}>

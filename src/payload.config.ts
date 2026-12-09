@@ -1,4 +1,5 @@
-import { sqliteAdapter } from "@payloadcms/db-sqlite";
+import { mongooseAdapter } from "@payloadcms/db-mongodb";
+import { cloudStoragePlugin } from "@payloadcms/plugin-cloud-storage";
 import { lexicalEditor } from "@payloadcms/richtext-lexical";
 import path from "path";
 import { buildConfig } from "payload";
@@ -11,10 +12,19 @@ import { Lab } from "./collections/Lab";
 import { Media } from "./collections/Media";
 import { Pages } from "./collections/Pages";
 import { Projects } from "./collections/Projects";
+import { Templates } from "./collections/Templates";
 import { Users } from "./collections/Users";
 import { Settings } from "./globals/Settings";
+import { cloudinaryAdapter, cloudinaryConfigured } from "./lib/storage/cloudinary";
+import { markdownEndpoints } from "./markdown/endpoints";
 
 const dirname = path.dirname(fileURLToPath(import.meta.url));
+
+// Fail with a clear message instead of a driver error when the database isn't configured (e.g. on Vercel).
+const mongoURL = process.env.MONGODB_URI;
+if (!mongoURL) {
+  throw new Error("MONGODB_URI is not set. Add it to .env locally, and to the project's Environment Variables on Vercel.");
+}
 
 export default buildConfig({
   serverURL: process.env.NEXT_PUBLIC_SERVER_URL,
@@ -30,17 +40,23 @@ export default buildConfig({
       ],
     },
   },
-  collections: [Pages, Projects, Experience, Lab, Builds, Media, Users],
+  collections: [Pages, Projects, Templates, Experience, Lab, Builds, Media, Users],
   globals: [Settings],
+  endpoints: markdownEndpoints,
   editor: lexicalEditor(),
   secret: process.env.PAYLOAD_SECRET || "",
   typescript: { outputFile: path.resolve(dirname, "payload-types.ts") },
-  db: sqliteAdapter({
-    client: {
-      url: process.env.DATABASE_URL || "file:./portfolio.db",
-      authToken: process.env.DATABASE_AUTH_TOKEN || undefined,
-    },
-  }),
+  db: mongooseAdapter({ url: mongoURL }),
   sharp,
-  plugins: [],
+  plugins: [
+    // Uploads go to Cloudinary whenever its keys are set (always on Vercel, which has no disk).
+    // Without them, files stay in ./media and ./builds for local work.
+    cloudStoragePlugin({
+      enabled: cloudinaryConfigured(),
+      collections: {
+        media: { adapter: cloudinaryAdapter(), prefix: "portfolio/media", disablePayloadAccessControl: true },
+        builds: { adapter: cloudinaryAdapter(), prefix: "portfolio/builds", disablePayloadAccessControl: true },
+      },
+    }),
+  ],
 });

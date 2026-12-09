@@ -16,13 +16,15 @@
   },
   "dependencies": {
     "@gsap/react": "^2.1.2",
-    "@payloadcms/db-sqlite": "3.94.2",
+    "@payloadcms/db-mongodb": "^3.94.2",
     "@payloadcms/live-preview-react": "3.94.2",
     "@payloadcms/next": "3.94.2",
+    "@payloadcms/plugin-cloud-storage": "^3.94.2",
     "@payloadcms/richtext-lexical": "3.94.2",
     "@payloadcms/ui": "3.94.2",
     "@react-three/drei": "^10.7.9",
     "@react-three/fiber": "^9.8.2",
+    "cloudinary": "^2.11.0",
     "cross-env": "^10.1.0",
     "dotenv": "^18.0.10",
     "graphql": "^16.15.0",
@@ -36,7 +38,8 @@
     "three": "^0.187.0",
     "three-globe": "^2.45.7",
     "topojson-client": "^3.1.0",
-    "world-atlas": "^2.0.2"
+    "world-atlas": "^2.0.2",
+    "yaml": "^2.9.1"
   },
   "devDependencies": {
     "@tailwindcss/turbopack": "4.3.3",

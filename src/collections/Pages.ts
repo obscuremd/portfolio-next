@@ -2,6 +2,7 @@ import type { CollectionConfig } from "payload";
 import { authenticated, authenticatedOrPublished } from "@/access";
 import { pageBlocks } from "@/blocks";
 import { slugField } from "@/fields";
+import { markdownToolsField } from "@/markdown/fields";
 import { revalidateHooks } from "@/hooks/revalidate";
 import { previewUrl } from "@/lib/preview";
 
@@ -16,6 +17,7 @@ export const Pages: CollectionConfig = {
     group: "Site",
     useAsTitle: "title",
     defaultColumns: ["title", "slug", "_status", "updatedAt"],
+    components: { beforeList: [{ path: "/components/admin/markdown-import#MarkdownImport", clientProps: { collection: "pages" } }] },
     livePreview: { url: ({ data }) => previewUrl("pages", data?.slug) },
     preview: (doc) => previewUrl("pages", doc?.slug as string),
   },
@@ -33,6 +35,7 @@ export const Pages: CollectionConfig = {
   fields: [
     { name: "title", type: "text", required: true },
     slugField(),
+    markdownToolsField,
     {
       type: "tabs",
       tabs: [

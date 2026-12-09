@@ -69,6 +69,7 @@ export interface Config {
   collections: {
     pages: Page;
     projects: Project;
+    templates: Template;
     experience: Experience;
     lab: Lab;
     builds: Build;
@@ -84,6 +85,7 @@ export interface Config {
   collectionsSelect: {
     pages: PagesSelect<false> | PagesSelect<true>;
     projects: ProjectsSelect<false> | ProjectsSelect<true>;
+    templates: TemplatesSelect<false> | TemplatesSelect<true>;
     experience: ExperienceSelect<false> | ExperienceSelect<true>;
     lab: LabSelect<false> | LabSelect<true>;
     builds: BuildsSelect<false> | BuildsSelect<true>;
@@ -96,7 +98,7 @@ export interface Config {
     'payload-migrations': PayloadMigrationsSelect<false> | PayloadMigrationsSelect<true>;
   };
   db: {
-    defaultIDType: number;
+    defaultIDType: string;
   };
   fallbackLocale: null;
   globals: {
@@ -144,7 +146,7 @@ export interface UserAuthOperations {
  * via the `definition` "pages".
  */
 export interface Page {
-  id: number;
+  id: string;
   title: string;
   /**
    * Used in the URL. Leave empty to generate it from the title.
@@ -162,13 +164,14 @@ export interface Page {
     | LabGridBlock
     | GalleryGridBlock
     | ContentBlock
+    | MdSectionBlock
     | MediaBlock
     | BigCtaBlock
   )[];
   meta?: {
     title?: string | null;
     description?: string | null;
-    image?: (number | null) | Media;
+    image?: (string | null) | Media;
   };
   updatedAt: string;
   createdAt: string;
@@ -207,7 +210,7 @@ export interface HeroBlock {
     /**
      * A .glb for 3D model, otherwise an image or video.
      */
-    media?: (number | null) | Media;
+    media?: (string | null) | Media;
   };
   footnoteLeft?: string | null;
   showClock?: boolean | null;
@@ -230,9 +233,11 @@ export interface HeroBlock {
  * via the `definition` "media".
  */
 export interface Media {
-  id: number;
+  id: string;
   alt: string;
   caption?: string | null;
+  prefix?: string | null;
+  _objectKey?: string | null;
   updatedAt: string;
   createdAt: string;
   url?: string | null;
@@ -311,7 +316,7 @@ export interface LogoMarqueeBlock {
         /**
          * Optional. Monochrome SVG/PNG works best. Falls back to the label as a wordmark.
          */
-        logo?: (number | null) | Media;
+        logo?: (string | null) | Media;
         id?: string | null;
       }[]
     | null;
@@ -351,7 +356,7 @@ export interface FeaturedWorkBlock {
   /**
    * Pick and order the cards. Leave empty to use every project marked Featured.
    */
-  projects?: (number | Project)[] | null;
+  projects?: (string | Project)[] | null;
   section?: {
     theme?: ('light' | 'dark') | null;
     spacing?: ('default' | 'compact' | 'none') | null;
@@ -369,7 +374,7 @@ export interface FeaturedWorkBlock {
  * via the `definition` "projects".
  */
 export interface Project {
-  id: number;
+  id: string;
   title: string;
   /**
    * Used in the URL. Leave empty to generate it from the title.
@@ -382,11 +387,11 @@ export interface Project {
    */
   subtitle?: string | null;
   summary: string;
-  cover?: (number | null) | Media;
+  cover?: (string | null) | Media;
   /**
    * Optional loop that replaces the cover.
    */
-  coverVideo?: (number | null) | Media;
+  coverVideo?: (string | null) | Media;
   tags?: string[] | null;
   client?: string | null;
   role?: string | null;
@@ -398,43 +403,139 @@ export interface Project {
      * Off: the card links to the live site instead of /work/<slug>.
      */
     enabled?: boolean | null;
-    overview?: {
-      /**
-       * One big line, shown left.
-       */
-      statement?: string | null;
-      body?: string | null;
-    };
-    features?:
-      | {
-          title: string;
-          body?: string | null;
-          id?: string | null;
-        }[]
-      | null;
-    /**
-     * Tech stack, one per entry.
-     */
-    stack?: string[] | null;
-    challenge?: {
-      /**
-       * One big line, shown left.
-       */
-      statement?: string | null;
-      body?: string | null;
-    };
-    outcome?: {
-      /**
-       * One big line, shown left.
-       */
-      statement?: string | null;
-      body?: string | null;
-    };
-    gallery?: (number | Media)[] | null;
+    content?: MdSectionBlock[] | null;
   };
   updatedAt: string;
   createdAt: string;
   _status?: ('draft' | 'published') | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "MdSectionBlock".
+ */
+export interface MdSectionBlock {
+  /**
+   * From the ## line. Shown as the section's ( LABEL ). Optional.
+   */
+  heading?: string | null;
+  body?: (MdTextBlock | MdStatementBlock | MdFeaturesBlock | MdButtonBlock | MdImageBlock | MdMarqueeBlock)[] | null;
+  section?: {
+    theme?: ('light' | 'dark') | null;
+    spacing?: ('default' | 'compact' | 'none') | null;
+    /**
+     * Optional id, for #links
+     */
+    anchor?: string | null;
+  };
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'mdSection';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "MdTextBlock".
+ */
+export interface MdTextBlock {
+  richText?: {
+    root: {
+      type: string;
+      children: {
+        type: any;
+        version: number;
+        [k: string]: unknown;
+      }[];
+      direction: ('ltr' | 'rtl') | null;
+      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+      indent: number;
+      version: number;
+    };
+    [k: string]: unknown;
+  } | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'mdText';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "MdStatementBlock".
+ */
+export interface MdStatementBlock {
+  /**
+   * One large line. In markdown: a line starting with >.
+   */
+  text: string;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'mdStatement';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "MdFeaturesBlock".
+ */
+export interface MdFeaturesBlock {
+  items?:
+    | {
+        title: string;
+        body?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'mdFeatures';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "MdButtonBlock".
+ */
+export interface MdButtonBlock {
+  label: string;
+  /**
+   * /work, https://…, mailto:… or #anchor
+   */
+  href: string;
+  style?: ('solid' | 'outline' | 'text') | null;
+  newTab?: boolean | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'mdButton';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "MdImageBlock".
+ */
+export interface MdImageBlock {
+  /**
+   * Upload the images for this slot. Re-uploading the .md keeps them (matched by id).
+   */
+  images?: (string | Media)[] | null;
+  /**
+   * Matches id="…" on the #image line.
+   */
+  key: string;
+  layout?: ('single' | 'full' | 'row' | 'grid' | 'carousel' | 'scroll') | null;
+  aspect?: ('auto' | '16/9' | '16/10' | '21/9' | '4/3' | '1/1' | '4/5' | '3/4' | '9/16') | null;
+  /**
+   * How many images the layout expects.
+   */
+  count?: number | null;
+  caption?: string | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'mdImage';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "MdMarqueeBlock".
+ */
+export interface MdMarqueeBlock {
+  /**
+   * Words that scroll past.
+   */
+  items?: string[] | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'mdMarquee';
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -462,7 +563,7 @@ export interface ServicesBlock {
         /**
          * Looping video or image. Video plays on hover.
          */
-        media?: (number | null) | Media;
+        media?: (string | null) | Media;
         href?: string | null;
         id?: string | null;
       }[]
@@ -500,8 +601,8 @@ export interface AboutBentoBlock {
     | null;
   currentlyLabel?: string | null;
   currentlyText?: string | null;
-  currentlyMedia?: (number | null) | Media;
-  portrait?: (number | null) | Media;
+  currentlyMedia?: (string | null) | Media;
+  portrait?: (string | null) | Media;
   bioHeading?: string | null;
   /**
    * Leave empty to use the bio from Site settings.
@@ -559,7 +660,7 @@ export interface ImpactRailBlock {
          * Role / company
          */
         sourceDetail?: string | null;
-        avatar?: (number | null) | Media;
+        avatar?: (string | null) | Media;
         id?: string | null;
       }[]
     | null;
@@ -644,7 +745,7 @@ export interface GalleryGridBlock {
    */
   eyebrow?: string | null;
   heading?: string | null;
-  images?: (number | Media)[] | null;
+  images?: (string | Media)[] | null;
   section?: {
     theme?: ('light' | 'dark') | null;
     spacing?: ('default' | 'compact' | 'none') | null;
@@ -703,7 +804,7 @@ export interface ContentBlock {
  * via the `definition` "MediaBlock".
  */
 export interface MediaBlock {
-  media: number | Media;
+  media: string | Media;
   caption?: string | null;
   width?: ('contained' | 'full') | null;
   parallax?: boolean | null;
@@ -760,11 +861,36 @@ export interface BigCtaBlock {
   blockType: 'bigCta';
 }
 /**
+ * Markdown templates for pages and case studies. Download, edit, then import from the Projects or Pages list.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "templates".
+ */
+export interface Template {
+  id: string;
+  name: string;
+  /**
+   * Used in the URL. Leave empty to generate it from the name.
+   */
+  slug: string;
+  /**
+   * What a file made from this template creates.
+   */
+  target: 'projects' | 'pages';
+  description?: string | null;
+  /**
+   * The .md people download. Comments (<!-- … -->) are ignored on import, so use them for instructions.
+   */
+  markdown: string;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "experience".
  */
 export interface Experience {
-  id: number;
+  id: string;
   company: string;
   role: string;
   /**
@@ -789,7 +915,7 @@ export interface Experience {
  * via the `definition` "lab".
  */
 export interface Lab {
-  id: number;
+  id: string;
   title: string;
   /**
    * Used in the URL. Leave empty to generate it from the title.
@@ -808,9 +934,9 @@ export interface Lab {
    * Unity, Godot, React Native, Expo…
    */
   engine?: string | null;
-  cover?: (number | null) | Media;
-  coverVideo?: (number | null) | Media;
-  screenshots?: (number | Media)[] | null;
+  cover?: (string | null) | Media;
+  coverVideo?: (string | null) | Media;
+  screenshots?: (string | Media)[] | null;
   description?: {
     root: {
       type: string;
@@ -844,7 +970,7 @@ export interface Lab {
         /**
          * Upload a build, or use an external link below.
          */
-        file?: (number | null) | Build;
+        file?: (string | null) | Build;
         url?: string | null;
         id?: string | null;
       }[]
@@ -884,11 +1010,13 @@ export interface Lab {
  * via the `definition` "builds".
  */
 export interface Build {
-  id: number;
+  id: string;
   label: string;
   version?: string | null;
   platform?: ('android' | 'ios' | 'windows' | 'mac' | 'linux' | 'web') | null;
   notes?: string | null;
+  prefix?: string | null;
+  _objectKey?: string | null;
   updatedAt: string;
   createdAt: string;
   url?: string | null;
@@ -906,7 +1034,7 @@ export interface Build {
  * via the `definition` "users".
  */
 export interface User {
-  id: number;
+  id: string;
   name?: string | null;
   updatedAt: string;
   createdAt: string;
@@ -933,7 +1061,7 @@ export interface User {
  * via the `definition` "payload-kv".
  */
 export interface PayloadKv {
-  id: number;
+  id: string;
   key: string;
   data:
     | {
@@ -950,7 +1078,7 @@ export interface PayloadKv {
  * via the `definition` "payload-jobs".
  */
 export interface PayloadJob {
-  id: number;
+  id: string;
   /**
    * Input data provided to the job
    */
@@ -1042,40 +1170,44 @@ export interface PayloadJob {
  * via the `definition` "payload-locked-documents".
  */
 export interface PayloadLockedDocument {
-  id: number;
+  id: string;
   document?:
     | ({
         relationTo: 'pages';
-        value: number | Page;
+        value: string | Page;
       } | null)
     | ({
         relationTo: 'projects';
-        value: number | Project;
+        value: string | Project;
+      } | null)
+    | ({
+        relationTo: 'templates';
+        value: string | Template;
       } | null)
     | ({
         relationTo: 'experience';
-        value: number | Experience;
+        value: string | Experience;
       } | null)
     | ({
         relationTo: 'lab';
-        value: number | Lab;
+        value: string | Lab;
       } | null)
     | ({
         relationTo: 'builds';
-        value: number | Build;
+        value: string | Build;
       } | null)
     | ({
         relationTo: 'media';
-        value: number | Media;
+        value: string | Media;
       } | null)
     | ({
         relationTo: 'users';
-        value: number | User;
+        value: string | User;
       } | null);
   globalSlug?: string | null;
   user: {
     relationTo: 'users';
-    value: number | User;
+    value: string | User;
   };
   updatedAt: string;
   createdAt: string;
@@ -1085,10 +1217,10 @@ export interface PayloadLockedDocument {
  * via the `definition` "payload-preferences".
  */
 export interface PayloadPreference {
-  id: number;
+  id: string;
   user: {
     relationTo: 'users';
-    value: number | User;
+    value: string | User;
   };
   key?: string | null;
   value?:
@@ -1108,7 +1240,7 @@ export interface PayloadPreference {
  * via the `definition` "payload-migrations".
  */
 export interface PayloadMigration {
-  id: number;
+  id: string;
   name?: string | null;
   batch?: number | null;
   updatedAt: string;
@@ -1135,6 +1267,7 @@ export interface PagesSelect<T extends boolean = true> {
         labGrid?: T | LabGridBlockSelect<T>;
         galleryGrid?: T | GalleryGridBlockSelect<T>;
         content?: T | ContentBlockSelect<T>;
+        mdSection?: T | MdSectionBlockSelect<T>;
         mediaBlock?: T | MediaBlockSelect<T>;
         bigCta?: T | BigCtaBlockSelect<T>;
       };
@@ -1435,6 +1568,100 @@ export interface ContentBlockSelect<T extends boolean = true> {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "MdSectionBlock_select".
+ */
+export interface MdSectionBlockSelect<T extends boolean = true> {
+  heading?: T;
+  body?:
+    | T
+    | {
+        mdText?: T | MdTextBlockSelect<T>;
+        mdStatement?: T | MdStatementBlockSelect<T>;
+        mdFeatures?: T | MdFeaturesBlockSelect<T>;
+        mdButton?: T | MdButtonBlockSelect<T>;
+        mdImage?: T | MdImageBlockSelect<T>;
+        mdMarquee?: T | MdMarqueeBlockSelect<T>;
+      };
+  section?:
+    | T
+    | {
+        theme?: T;
+        spacing?: T;
+        anchor?: T;
+      };
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "MdTextBlock_select".
+ */
+export interface MdTextBlockSelect<T extends boolean = true> {
+  richText?: T;
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "MdStatementBlock_select".
+ */
+export interface MdStatementBlockSelect<T extends boolean = true> {
+  text?: T;
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "MdFeaturesBlock_select".
+ */
+export interface MdFeaturesBlockSelect<T extends boolean = true> {
+  items?:
+    | T
+    | {
+        title?: T;
+        body?: T;
+        id?: T;
+      };
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "MdButtonBlock_select".
+ */
+export interface MdButtonBlockSelect<T extends boolean = true> {
+  label?: T;
+  href?: T;
+  style?: T;
+  newTab?: T;
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "MdImageBlock_select".
+ */
+export interface MdImageBlockSelect<T extends boolean = true> {
+  images?: T;
+  key?: T;
+  layout?: T;
+  aspect?: T;
+  count?: T;
+  caption?: T;
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "MdMarqueeBlock_select".
+ */
+export interface MdMarqueeBlockSelect<T extends boolean = true> {
+  items?: T;
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "MediaBlock_select".
  */
 export interface MediaBlockSelect<T extends boolean = true> {
@@ -1505,37 +1732,28 @@ export interface ProjectsSelect<T extends boolean = true> {
     | T
     | {
         enabled?: T;
-        overview?:
+        content?:
           | T
           | {
-              statement?: T;
-              body?: T;
+              mdSection?: T | MdSectionBlockSelect<T>;
             };
-        features?:
-          | T
-          | {
-              title?: T;
-              body?: T;
-              id?: T;
-            };
-        stack?: T;
-        challenge?:
-          | T
-          | {
-              statement?: T;
-              body?: T;
-            };
-        outcome?:
-          | T
-          | {
-              statement?: T;
-              body?: T;
-            };
-        gallery?: T;
       };
   updatedAt?: T;
   createdAt?: T;
   _status?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "templates_select".
+ */
+export interface TemplatesSelect<T extends boolean = true> {
+  name?: T;
+  slug?: T;
+  target?: T;
+  description?: T;
+  markdown?: T;
+  updatedAt?: T;
+  createdAt?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -1620,6 +1838,8 @@ export interface BuildsSelect<T extends boolean = true> {
   version?: T;
   platform?: T;
   notes?: T;
+  prefix?: T;
+  _objectKey?: T;
   updatedAt?: T;
   createdAt?: T;
   url?: T;
@@ -1639,6 +1859,8 @@ export interface BuildsSelect<T extends boolean = true> {
 export interface MediaSelect<T extends boolean = true> {
   alt?: T;
   caption?: T;
+  prefix?: T;
+  _objectKey?: T;
   updatedAt?: T;
   createdAt?: T;
   url?: T;
@@ -1785,7 +2007,7 @@ export interface PayloadMigrationsSelect<T extends boolean = true> {
  * via the `definition` "settings".
  */
 export interface Setting {
-  id: number;
+  id: string;
   /**
    * Full name
    */
@@ -1802,9 +2024,9 @@ export interface Setting {
   title?: string | null;
   intro?: string | null;
   bio?: string | null;
-  portrait?: (number | null) | Media;
+  portrait?: (string | null) | Media;
   metaDescription?: string | null;
-  ogImage?: (number | null) | Media;
+  ogImage?: (string | null) | Media;
   email: string;
   scheduleCallUrl?: string | null;
   location?: string | null;
@@ -1817,7 +2039,7 @@ export interface Setting {
   /**
    * PDF résumé
    */
-  resume?: (number | null) | Build;
+  resume?: (string | null) | Build;
   socials?:
     | {
         label: string;
@@ -1853,7 +2075,7 @@ export interface Setting {
   /**
    * Full-bleed image or loop behind the footer.
    */
-  footerMedia?: (number | null) | Media;
+  footerMedia?: (string | null) | Media;
   footerNote?: string | null;
   updatedAt?: string | null;
   createdAt?: string | null;
@@ -1938,12 +2160,12 @@ export interface TaskSchedulePublish {
     locale?: string | null;
     doc?: {
       relationTo: 'pages';
-      value: number | Page;
+      value: string | Page;
     } | null;
     global?: string | null;
     user?: {
       relationTo: 'users';
-      value: number | User;
+      value: string | User;
     } | null;
   };
   output?: unknown;

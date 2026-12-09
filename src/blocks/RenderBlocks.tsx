@@ -11,6 +11,7 @@ import { ImpactRail } from "./ImpactRail/Component";
 import { LabGrid } from "./LabGrid/Component";
 import { LogoMarquee } from "./LogoMarquee/Component";
 import { MediaBlock } from "./Media/Component";
+import { MdSection } from "./MdSection/Component";
 import { PageHeader } from "./PageHeader/Component";
 import { Services } from "./Services/Component";
 
@@ -33,6 +34,7 @@ const components = {
   labGrid: (b: BlockOf<"labGrid">) => <LabGrid block={b} />,
   galleryGrid: (b: BlockOf<"galleryGrid">) => <GalleryGrid block={b} />,
   content: (b: BlockOf<"content">) => <Content block={b} />,
+  mdSection: (b: BlockOf<"mdSection">) => <MdSection block={b} />,
   mediaBlock: (b: BlockOf<"mediaBlock">) => <MediaBlock block={b} />,
   bigCta: (b: BlockOf<"bigCta">) => <BigCta block={b} />,
 } satisfies { [K in Block["blockType"]]: (b: BlockOf<K>) => ReactNode };

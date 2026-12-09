@@ -19,6 +19,7 @@ export function RollButton({
   size = "md",
   className,
   cursor,
+  newTab,
 }: {
   href: string;
   label: string;
@@ -27,6 +28,7 @@ export function RollButton({
   size?: "md" | "lg";
   className?: string;
   cursor?: string;
+  newTab?: boolean;
 }) {
   const root = useRef<HTMLAnchorElement>(null);
   const { contextSafe } = useGSAP({ scope: root });
@@ -55,6 +57,7 @@ export function RollButton({
       onFocus={enter}
       onBlur={leave}
       data-cursor={cursor}
+      {...(newTab ? { target: "_blank", rel: "noopener noreferrer" } : {})}
       className={cx(
         "inline-flex items-center gap-2 rounded-md font-mono text-[11px] uppercase tracking-tight",
         size === "lg" ? "h-12 px-6" : "h-10 px-4",

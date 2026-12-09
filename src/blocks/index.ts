@@ -9,6 +9,7 @@ import { ImpactRailBlock } from "./ImpactRail/config";
 import { LabGridBlock } from "./LabGrid/config";
 import { LogoMarqueeBlock } from "./LogoMarquee/config";
 import { MediaBlock } from "./Media/config";
+import { MdSectionBlock } from "@/markdown/blocks";
 import { PageHeaderBlock } from "./PageHeader/config";
 import { ServicesBlock } from "./Services/config";
 
@@ -29,6 +30,7 @@ export const pageBlocks = [
   LabGridBlock,
   GalleryGridBlock,
   ContentBlock,
+  MdSectionBlock,
   MediaBlock,
   BigCtaBlock,
 ];

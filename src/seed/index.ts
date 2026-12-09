@@ -8,14 +8,24 @@
  * Users, media and builds are never touched.
  */
 import { getPayload, type RequiredDataFromCollectionSlug } from "payload";
+import { importMarkdown } from "../markdown/service";
+import { DEFAULT_TEMPLATES } from "../markdown/templates";
 import config from "../payload.config";
 import { experience, impact, profile, projects, services, skills, stats, studies, toolbox } from "../content/site";
 
 const ctx = { disableRevalidate: true };
 
-const caseStudies: Record<string, RequiredDataFromCollectionSlug<"projects">["caseStudy"]> = {
+type CaseStudy = {
+  overview: { statement: string; body: string };
+  features: { title: string; body: string }[];
+  stack: string[];
+  challenge: { statement: string; body: string };
+  outcome: { statement: string; body: string };
+};
+
+/** Case studies are written the way you'd write them by hand: as markdown, run through the importer. */
+const caseStudies: Record<string, CaseStudy> = {
   assetive: {
-    enabled: true,
     overview: {
       statement: "Storage that can recover what you lose.",
       body: "I was tasked with building a secure, scalable cloud storage solution that allows users to store and access files from any device, with AI-powered recovery capabilities. I used Next.js for its performance and server-side rendering, Node.js for backend logic, and MongoDB for data storage. The UI was designed to be intuitive and user-centric using ShadCN UI and UX best practices. The project was successfully delivered to the AI team for integration.",
@@ -37,7 +47,6 @@ const caseStudies: Record<string, RequiredDataFromCollectionSlug<"projects">["ca
     },
   },
   portfolio: {
-    enabled: true,
     overview: {
       statement: "A portfolio that looks the part and loads fast.",
       body: "I created a personal portfolio to showcase my development projects and skills. The portfolio is designed with a strong focus on aesthetics and usability, using ShadCN UI and Aceternity UI libraries to build a visually stunning and highly responsive interface. The project highlights my ability to craft clean, modular code with React and Next.js, delivering an engaging experience across devices.",
@@ -59,6 +68,45 @@ const caseStudies: Record<string, RequiredDataFromCollectionSlug<"projects">["ca
     },
   },
 };
+
+function caseStudyMarkdown(slug: string, title: string, liveUrl: string | undefined, cs: CaseStudy) {
+  return [
+    "---",
+    "collection: projects",
+    `slug: ${slug}`,
+    "caseStudy: true",
+    "---",
+    "",
+    "## Overview",
+    "",
+    `> ${cs.overview.statement}`,
+    "",
+    cs.overview.body,
+    "",
+    ...(liveUrl ? [`#button [Visit live site](${liveUrl}) new-tab`, ""] : []),
+    "## What it does",
+    "",
+    ...cs.features.flatMap((f) => [`### ${f.title}`, f.body, ""]),
+    `#image id=screens layout=carousel count=3 aspect=16/10 caption="${title} screens"`,
+    "",
+    "## The challenge",
+    "",
+    `> ${cs.challenge.statement}`,
+    "",
+    cs.challenge.body,
+    "",
+    "## Built with {theme=dark}",
+    "",
+    `#marquee items="${cs.stack.join(", ")}"`,
+    "",
+    "## Outcome",
+    "",
+    `> ${cs.outcome.statement}`,
+    "",
+    cs.outcome.body,
+    "",
+  ].join("\n");
+}
 
 const extras: Record<string, Partial<RequiredDataFromCollectionSlug<"projects">>> = {
   assetive: { subtitle: "Smart cloud data storage", role: "Design & Engineering", timeframe: "" },
@@ -130,7 +178,7 @@ async function run() {
     });
   }
 
-  const projectIds: number[] = [];
+  const projectIds: string[] = [];
   for (const [i, p] of projects.entries()) {
     const doc = await payload.create({
       collection: "projects",
@@ -148,10 +196,29 @@ async function run() {
         featured: p.featured,
         order: i,
         ...extras[p.slug],
-        caseStudy: caseStudies[p.slug] ?? { enabled: false },
+        caseStudy: { enabled: false },
       },
     });
     if (p.featured) projectIds.push(doc.id);
+  }
+
+  for (const p of projects) {
+    const cs = caseStudies[p.slug];
+    if (!cs) continue;
+    const res = await importMarkdown({
+      payload,
+      markdown: caseStudyMarkdown(p.slug, p.title, p.liveUrl, cs),
+      collection: "projects",
+      publish: true,
+      overrideAccess: true,
+      context: ctx,
+    });
+    if (res.warnings.length) payload.logger.warn(`${p.slug}.md: ${res.warnings.join(" | ")}`);
+  }
+
+  for (const t of DEFAULT_TEMPLATES) {
+    const found = await payload.find({ collection: "templates", where: { slug: { equals: t.slug } }, limit: 1 });
+    if (!found.docs.length) await payload.create({ collection: "templates", data: t, context: ctx });
   }
 
   for (const sample of [
@@ -307,7 +374,7 @@ async function run() {
     },
   });
 
-  payload.logger.info("Seed complete: settings, 3 experience, 7 projects, home page, gallery (draft), 2 lab examples (draft).");
+  payload.logger.info("Seed complete: settings, 3 experience, 7 projects (2 case studies from markdown), templates, home page, gallery (draft), 2 lab examples (draft).");
   process.exit(0);
 }
 

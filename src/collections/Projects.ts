@@ -1,18 +1,10 @@
 import type { CollectionConfig } from "payload";
 import { authenticated, authenticatedOrPublished } from "@/access";
 import { slugField } from "@/fields";
+import { MdSectionBlock } from "@/markdown/blocks";
+import { markdownToolsField } from "@/markdown/fields";
 import { revalidateHooks } from "@/hooks/revalidate";
 import { previewUrl } from "@/lib/preview";
-
-const statementAndBody = (name: string, label: string) => ({
-  name,
-  label,
-  type: "group" as const,
-  fields: [
-    { name: "statement", type: "textarea" as const, admin: { description: "One big line, shown left." } },
-    { name: "body", type: "textarea" as const },
-  ],
-});
 
 export const Projects: CollectionConfig = {
   slug: "projects",
@@ -20,6 +12,9 @@ export const Projects: CollectionConfig = {
     group: "Site",
     useAsTitle: "title",
     defaultColumns: ["title", "client", "year", "featured", "_status"],
+    components: {
+      beforeList: [{ path: "/components/admin/markdown-import#MarkdownImport", clientProps: { collection: "projects" } }],
+    },
     livePreview: { url: ({ data }) => previewUrl("projects", data?.slug) },
     preview: (doc) => previewUrl("projects", doc?.slug as string),
   },
@@ -35,6 +30,7 @@ export const Projects: CollectionConfig = {
   fields: [
     { name: "title", type: "text", required: true },
     slugField(),
+    markdownToolsField,
     {
       type: "row",
       admin: { position: "sidebar" },
@@ -79,6 +75,8 @@ export const Projects: CollectionConfig = {
         },
         {
           label: "Case study",
+          description:
+            "Written as markdown: download it from the sidebar, edit it, upload it back. Each #image becomes an image slot here.",
           fields: [
             {
               name: "caseStudy",
@@ -91,20 +89,7 @@ export const Projects: CollectionConfig = {
                   defaultValue: false,
                   admin: { description: "Off: the card links to the live site instead of /work/<slug>." },
                 },
-                statementAndBody("overview", "Overview"),
-                {
-                  name: "features",
-                  type: "array",
-                  labels: { singular: "Feature", plural: "Key features" },
-                  fields: [
-                    { name: "title", type: "text", required: true },
-                    { name: "body", type: "textarea" },
-                  ],
-                },
-                { name: "stack", type: "text", hasMany: true, admin: { description: "Tech stack, one per entry." } },
-                statementAndBody("challenge", "The challenge"),
-                statementAndBody("outcome", "Outcome"),
-                { name: "gallery", type: "upload", relationTo: "media", hasMany: true },
+                { name: "content", type: "blocks", blocks: [MdSectionBlock] },
               ],
             },
           ],

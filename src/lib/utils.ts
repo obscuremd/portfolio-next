@@ -7,7 +7,7 @@ export function asDoc<T extends { id: number | string }>(value: T | number | str
   return value && typeof value === "object" ? value : null;
 }
 
-export const asMedia = (value: Media | number | null | undefined) => asDoc<Media>(value);
+export const asMedia = (value: Media | number | string | null | undefined) => asDoc<Media>(value);
 
 export const isVideo = (m?: Media | null) => Boolean(m?.mimeType?.startsWith("video/"));
 export const isModel = (m?: Media | null) =>

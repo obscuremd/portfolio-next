@@ -13,6 +13,8 @@ const dirname = path.dirname(fileURLToPath(import.meta.url));
 const nextConfig: NextConfig = {
   images: {
     localPatterns: [{ pathname: "/api/media/file/**" }],
+    // Media uploaded to Cloudinary (see src/lib/storage/cloudinary.ts).
+    remotePatterns: [{ protocol: "https", hostname: "res.cloudinary.com", pathname: "/**" }],
   },
   turbopack: {
     root: path.resolve(dirname),
