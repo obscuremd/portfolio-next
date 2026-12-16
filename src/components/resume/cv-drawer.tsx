@@ -8,7 +8,7 @@ import { RollButton } from "@/components/ui/roll-button";
 import { gsap, motion, useGSAP } from "@/lib/gsap";
 import { onIntroReady } from "@/lib/intro";
 import type { ResumeData } from "@/lib/resume";
-import { inkLines, lineFeed, printResume, resumeFileName } from "./print";
+import { download, inkLines, lineFeed } from "./print";
 import { ResumeSheet } from "./resume-sheet";
 
 const A4 = { w: 794, h: 1123 };
@@ -17,17 +17,17 @@ const PEEK = 14;
 
 type Phase = "idle" | "printing" | "done";
 
-const STATUS: Record<Phase, string> = {
+const STATUS = {
   idle: "Loading paper…",
   printing: "Warming up…",
-  done: "Printed · Save as PDF in the dialog",
+  done: "Printed · A4, one page",
+  saved: "Saved · Check your downloads",
 };
 
 /**
  * A green sheet of paper tucked into the right edge of every page. Clicking
- * it opens a drawer with a flat printer that starts straight away: the
- * résumé feeds out line by line, then the browser's print dialog opens
- * (Save as PDF lives there).
+ * it opens a drawer with a flat printer that feeds the résumé out line by
+ * line straight away; the Print button then downloads it as a PDF.
  */
 export function CvDrawer({ r }: { r: ResumeData }) {
   const pathname = usePathname();
@@ -42,6 +42,7 @@ export function CvDrawer({ r }: { r: ResumeData }) {
   const prints = useRef(0);
   const [phase, setPhase] = useState<Phase>("idle");
   const [status, setStatus] = useState(STATUS.idle);
+  const [saved, setSaved] = useState(false);
   const [scale, setScale] = useState(0.5);
   const lenis = useLenis();
   const onResume = pathname === "/resume";
@@ -96,16 +97,24 @@ export function CvDrawer({ r }: { r: ResumeData }) {
     if (!d || d.open) return;
     d.showModal();
     lenis?.stop();
-    if (phase !== "done") gsap.set(paper.current, { yPercent: 100, y: -PEEK });
-    // Clicking the tab means "print", so the printer starts on its own.
-    if (window.matchMedia(motion.reduce).matches) return print();
+    setSaved(false);
+    if (window.matchMedia(motion.reduce).matches) {
+      gsap.set(paper.current, { yPercent: 0, y: 0 });
+      setPhase("done");
+      setStatus(STATUS.done);
+      return;
+    }
+    // Paper back in the printer; it starts feeding as the drawer settles.
+    gsap.set(paper.current, { yPercent: 100, y: -PEEK });
+    setPhase("idle");
+    setStatus(STATUS.idle);
     gsap
       .timeline({ defaults: { ease: motion.ease } })
       .fromTo($("[data-cv-overlay]"), { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.5, ease: "power2.out" }, 0)
       .fromTo($("[data-cv-panel]"), { xPercent: 100 }, { xPercent: 0, duration: 1 }, 0)
       .fromTo($("[data-cv-rise]"), { y: 28, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 0.9, stagger: 0.07 }, 0.25);
     autoStart.current?.kill();
-    autoStart.current = gsap.delayedCall(0.4, print);
+    autoStart.current = gsap.delayedCall(0.4, feedOut);
   };
 
   const stopBlink = () => {
@@ -140,16 +149,9 @@ export function CvDrawer({ r }: { r: ResumeData }) {
       .to($("[data-cv-overlay]"), { autoAlpha: 0, duration: 0.45, ease: "power2.in" }, 0.2);
   };
 
-  const print = () => {
-    if (phase === "printing" || !paper.current || !sheet.current) return;
-    const fileName = resumeFileName(r.name);
-    if (window.matchMedia(motion.reduce).matches) {
-      gsap.set(paper.current, { yPercent: 0, y: 0 });
-      setPhase("done");
-      setStatus(STATUS.done);
-      printResume(fileName);
-      return;
-    }
+  /** Feed the sheet out of the printer, line by line. */
+  const feedOut = () => {
+    if (!paper.current || !sheet.current) return;
 
     // The second time round, skip the warm-up and feed faster.
     const again = prints.current++ > 0;
@@ -172,7 +174,6 @@ export function CvDrawer({ r }: { r: ResumeData }) {
         stopBlink();
         setPhase("done");
         setStatus(STATUS.done);
-        gsap.delayedCall(0.3, () => printResume(fileName));
       },
     });
     feed.current = tl;
@@ -181,6 +182,14 @@ export function CvDrawer({ r }: { r: ResumeData }) {
       .to(paper.current, { yPercent: 0, y: 0, duration, ease }, start);
     // Each line inks in as it clears the slot.
     inkLines(tl, sheet.current, { duration, ease, at: start });
+  };
+
+  /** Print = download the PDF. Pressed mid-feed, the sheet finishes at once. */
+  const print = () => {
+    if (feed.current?.isActive()) feed.current.progress(1);
+    download(r.pdf.href, r.pdf.fileName);
+    setSaved(true);
+    setStatus(STATUS.saved);
   };
 
   // Esc animates out instead of snapping shut.
@@ -208,9 +217,9 @@ export function CvDrawer({ r }: { r: ResumeData }) {
         data-cv-tab
         onClick={open}
         aria-haspopup="dialog"
-        aria-label="Print my résumé"
+        aria-label="Open my résumé"
         data-cursor="Print my CV"
-        className="group fixed right-0 top-1/2 z-40 h-[74px] w-16 -translate-y-1/2 cursor-pointer overflow-hidden print:hidden"
+        className="group fixed right-0 top-1/2 z-40 h-[74px] w-16 -translate-y-1/2 cursor-pointer overflow-hidden"
       >
         <span
           aria-hidden
@@ -277,12 +286,7 @@ export function CvDrawer({ r }: { r: ResumeData }) {
                 </p>
               </div>
               <div className="mt-5 flex flex-wrap items-center gap-2">
-                <RollButton
-                  onClick={print}
-                  disabled={phase === "printing"}
-                  label={phase === "done" ? "Print again" : phase === "printing" ? "Printing" : "Print résumé"}
-                  arrow={false}
-                />
+                <RollButton onClick={print} label={saved ? "Print again" : "Print résumé"} arrow={false} />
                 <TransitionLink
                   href="/resume"
                   onClick={closeNow}
@@ -291,6 +295,18 @@ export function CvDrawer({ r }: { r: ResumeData }) {
                   Open as a page
                 </TransitionLink>
               </div>
+              {saved && (
+                <p className="mt-4 font-mono text-[11px] uppercase tracking-tight text-[var(--muted-fg)]">
+                  Nothing there?{" "}
+                  <a
+                    href={r.pdf.href}
+                    download={r.pdf.fileName}
+                    className="text-paper underline decoration-white/30 underline-offset-4 transition-colors hover:decoration-accent"
+                  >
+                    Grab the PDF
+                  </a>
+                </p>
+              )}
             </div>
           </div>
         </div>

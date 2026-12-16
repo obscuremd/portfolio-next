@@ -7,7 +7,6 @@ import { Preloader, preloaderScript } from "@/components/layout/preloader";
 import { SmoothScroll } from "@/components/providers/smooth-scroll";
 import { TransitionProvider } from "@/components/providers/transition";
 import { CvDrawer } from "@/components/resume/cv-drawer";
-import { ResumePrint } from "@/components/resume/resume-print";
 import { getSettings } from "@/lib/data";
 import { defaultTitle } from "@/lib/metadata";
 import { getResume } from "@/lib/resume";
@@ -81,7 +80,6 @@ export default function FrontendLayout({ children }: LayoutProps<"/">) {
             <Cursor />
           </TransitionProvider>
         </SmoothScroll>
-        <ResumePrint r={resume} />
       </body>
     </html>
   );

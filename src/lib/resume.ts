@@ -4,6 +4,12 @@ import { prettyUrl, publicSiteUrl } from "@/lib/site-url";
 
 export type ResumeLink = { label: string; href: string; text: string };
 
+/** Where the downloadable PDF is served (built by app/(frontend)/resume.pdf/route.ts). */
+export const RESUME_PDF_PATH = "/resume.pdf";
+
+/** "Erhenede Mudiaga Daniel" -> "Erhenede-Mudiaga-Daniel-Resume.pdf" */
+export const resumeFileName = (name: string) => `${name.trim().split(/\s+/).join("-")}-Resume.pdf`;
+
 /** Everything the printed résumé shows, as plain data so client components can take it as a prop. */
 export type ResumeData = {
   name: string;
@@ -22,6 +28,8 @@ export type ResumeData = {
   skills: { title: string; tool: string }[];
   education: { school: string; detail: string }[];
   url: string;
+  /** The PDF to download, and the name it saves as. */
+  pdf: { href: string; fileName: string };
 };
 
 export function getResume(): ResumeData {
@@ -67,5 +75,6 @@ export function getResume(): ResumeData {
     skills: (s.skills ?? []).map((k) => ({ title: k.title, tool: k.tool ?? "" })),
     education: (s.studies ?? []).map((st) => ({ school: st.school, detail: st.detail ?? "" })),
     url: `${prettyUrl(site)}/resume`,
+    pdf: { href: RESUME_PDF_PATH, fileName: resumeFileName(s.name) },
   };
 }

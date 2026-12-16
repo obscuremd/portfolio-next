@@ -3,34 +3,19 @@
 import { gsap } from "@/lib/gsap";
 
 /*
-  Printing the résumé, and the "paper feeding out of a printer" motion shared
-  by the /resume page and the CV drawer.
+  The "paper feeding out of a printer" motion shared by the /resume page and
+  the CV drawer, and the download it ends with.
 */
 
-/**
- * Opens the browser's print dialog with only the résumé on the page (see
- * `.resume-print` in globals.css), and names the PDF after you.
- */
-export function printResume(fileName: string) {
-  const html = document.documentElement;
-  const prevMode = html.dataset.print;
-  const prevTitle = document.title;
-
-  html.dataset.print = "resume";
-  document.title = fileName;
-
-  const restore = () => {
-    window.removeEventListener("afterprint", restore);
-    document.title = prevTitle;
-    if (prevMode) html.dataset.print = prevMode;
-    else delete html.dataset.print;
-  };
-  window.addEventListener("afterprint", restore);
-  window.print();
+/** Saves a file from this site without leaving the page. */
+export function download(href: string, fileName: string) {
+  const a = document.createElement("a");
+  a.href = href;
+  a.download = fileName;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
 }
-
-/** "Erhenede Mudiaga Daniel" -> "Erhenede-Mudiaga-Daniel-Resume" */
-export const resumeFileName = (name: string) => `${name.trim().split(/\s+/).join("-")}-Resume`;
 
 /**
  * A printer's line feed: the paper advances in short, smooth steps rather

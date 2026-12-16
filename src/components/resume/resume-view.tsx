@@ -1,29 +1,20 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import { RollButton } from "@/components/ui/roll-button";
 import { gsap, motion, useGSAP } from "@/lib/gsap";
 import { onIntroReady } from "@/lib/intro";
 import type { ResumeData } from "@/lib/resume";
-import { inkLines, printResume, resumeFileName } from "./print";
+import { inkLines } from "./print";
 import { ResumeSheet } from "./resume-sheet";
 
 /**
- * /resume: the sheet on the dark page, printed in as you arrive. Save as PDF
- * opens the print dialog; Cmd/Ctrl+P on this page prints just the résumé too.
+ * /resume: the sheet on the dark page, printed in as you arrive, with the
+ * PDF one click away.
  */
 export function ResumeView({ r }: { r: ResumeData }) {
   const root = useRef<HTMLDivElement>(null);
   const [copied, setCopied] = useState(false);
-
-  // Make a plain Cmd/Ctrl+P print the résumé rather than the whole page.
-  useEffect(() => {
-    const html = document.documentElement;
-    html.dataset.print = "resume";
-    return () => {
-      delete html.dataset.print;
-    };
-  }, []);
 
   useGSAP(
     () => {
@@ -78,10 +69,10 @@ export function ResumeView({ r }: { r: ResumeData }) {
       <div data-bar className="flex flex-wrap items-end justify-between gap-x-6 gap-y-5">
         <div>
           <p className="font-mono text-[11px] uppercase tracking-tight text-[var(--muted-fg)] md:text-xs">( Résumé )</p>
-          <p className="mt-3 text-[15px] text-[var(--muted-fg)]">One page, A4. Save as PDF opens the print dialog.</p>
+          <p className="mt-3 text-[15px] text-[var(--muted-fg)]">One page, A4. Download it as a PDF.</p>
         </div>
         <div className="flex flex-wrap gap-2">
-          <RollButton onClick={() => printResume(resumeFileName(r.name))} label="Save as PDF" arrow={false} />
+          <RollButton href={r.pdf.href} download label="Download PDF" arrow={false} />
           <RollButton onClick={copy} label={copied ? "Copied" : "Copy email"} variant="ghost" arrow={false} />
         </div>
       </div>
@@ -97,7 +88,7 @@ export function ResumeView({ r }: { r: ResumeData }) {
         </div>
       </div>
       <p className="mt-6 text-center font-mono text-[11px] uppercase tracking-tight text-[var(--muted-fg)]">
-        In the dialog, pick Save as PDF. The links stay clickable.
+        The PDF keeps every link clickable.
       </p>
     </div>
   );

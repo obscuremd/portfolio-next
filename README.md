@@ -15,7 +15,7 @@ Where things live
 - src/content/site.ts: your name, links, nav, experience, and the home page sections from top to bottom.
 - src/content/types.ts: what each field means.
 - public/work/<slug>/: project images, 2400×1500 JPEGs (16:10).
-- The résumé at /resume (and the CV tab on every page) is built from the same data. Only its headline and summary live apart, in `resume` in src/content/site.ts. Each job's `stack` and highlights come from `experience`; `printHighlights` on a job sets how many of them print. Save as PDF prints one A4 page.
+- The résumé at /resume (and the CV tab on every page) is built from the same data. Only its headline and summary live apart, in `resume` in src/content/site.ts. Each job's `stack` and highlights come from `experience`; `printHighlights` on a job sets how many of them go on the résumé. The PDF at /resume.pdf is drawn at build time by src/lib/resume-pdf.tsx in the same layout as the on-screen sheet (src/components/resume/resume-sheet.tsx), so a design change goes in both.
 - Share previews (the card LinkedIn, X or WhatsApp shows for a link) are drawn at build time by the opengraph-image.tsx file next to each page, using src/lib/og.tsx. They pick up project titles, subtitles, covers and tags on their own. Set siteUrl in src/content/site.ts if the domain changes, or NEXT_PUBLIC_SITE_URL on the host.
 
 Add a project

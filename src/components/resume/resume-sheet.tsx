@@ -3,10 +3,13 @@ import type { ResumeData } from "@/lib/resume";
 import { cx } from "@/lib/utils";
 
 /*
-  The résumé as one sheet of paper. At A4 width (794 CSS px, which is what
-  print and the CV drawer use) it lays out in two columns with small type;
-  in a narrower container, like a phone, it reflows into one readable column.
-  The `@2xl:` classes are container queries on the sheet, not the viewport.
+  The résumé as one sheet of paper. At A4 width (794 CSS px, as in the CV
+  drawer) it lays out in two columns with small type; in a narrower
+  container, like a phone, it reflows into one readable column. The `@2xl:`
+  classes are container queries on the sheet, not the viewport.
+
+  The downloadable PDF (src/lib/resume-pdf.tsx) is drawn separately in the
+  same layout, so change both together.
 */
 
 function Row({ label, children }: { label: string; children: ReactNode }) {
@@ -28,7 +31,7 @@ export function ResumeSheet({ r, className }: { r: ResumeData; className?: strin
           <span className="flex items-center gap-2 whitespace-nowrap">
             <span
               aria-hidden
-              className="grid size-5 place-items-center rounded-full bg-accent text-[8px] font-semibold text-ink [print-color-adjust:exact]"
+              className="grid size-5 place-items-center rounded-full bg-accent text-[8px] font-semibold text-ink"
             >
               {r.initials}
             </span>
@@ -37,7 +40,7 @@ export function ResumeSheet({ r, className }: { r: ResumeData; className?: strin
           </span>
           {r.availability && (
             <span className="flex items-center gap-1.5 whitespace-nowrap font-mono text-[10px] uppercase text-ink/55 @2xl:text-[8.5px]">
-              <span className="size-1.5 rounded-full bg-accent [print-color-adjust:exact]" />
+              <span className="size-1.5 rounded-full bg-accent" />
               {r.availability}
             </span>
           )}
@@ -144,7 +147,7 @@ export function ResumeSheet({ r, className }: { r: ResumeData; className?: strin
 
         <footer
           data-feed
-          className="mt-8 flex flex-wrap justify-between gap-2 border-t border-ink/12 pt-4 font-mono text-[9px] uppercase text-ink/45 @2xl:mt-auto @2xl:text-[7.5px] print:mt-10"
+          className="mt-8 flex flex-wrap justify-between gap-2 border-t border-ink/12 pt-4 font-mono text-[9px] uppercase text-ink/45 @2xl:mt-auto @2xl:text-[7.5px]"
         >
           <span>( Résumé )</span>
           <span className="normal-case">{r.url}</span>
