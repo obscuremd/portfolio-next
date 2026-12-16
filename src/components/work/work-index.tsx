@@ -4,8 +4,7 @@ import { useRef } from "react";
 import { MediaView } from "@/components/media/media-view";
 import { SmartLink } from "@/components/ui/smart-link";
 import { gsap, motion, useGSAP } from "@/lib/gsap";
-import { asMedia } from "@/lib/utils";
-import type { Project } from "@/payload-types";
+import type { Project } from "@/content/types";
 import { projectCursor, projectHref } from "./project-card";
 
 /**
@@ -62,7 +61,7 @@ export function WorkIndex({ projects }: { projects: Project[] }) {
       </div>
       <ul>
         {projects.map((p, i) => (
-          <li key={p.id} data-row>
+          <li key={p.slug} data-row>
             <SmartLink
               href={projectHref(p)}
               data-cursor={projectCursor(p)}
@@ -89,9 +88,9 @@ export function WorkIndex({ projects }: { projects: Project[] }) {
       >
         <div data-preview-track className="absolute inset-0">
           {projects.map((p, i) => (
-            <div key={p.id} className="absolute inset-x-0 h-full" style={{ top: `${i * 100}%` }}>
+            <div key={p.slug} className="absolute inset-x-0 h-full" style={{ top: `${i * 100}%` }}>
               <MediaView
-                media={asMedia(p.cover) ?? asMedia(p.coverVideo)}
+                media={p.cover ?? p.coverVideo}
                 fallbackTitle={p.title}
                 fallbackSubtitle={p.subtitle}
                 sizes="360px"

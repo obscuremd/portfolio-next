@@ -3,8 +3,8 @@ import { MediaView } from "@/components/media/media-view";
 import { FadeIn } from "@/components/motion/fade-in";
 import { MediaReveal } from "@/components/motion/media-reveal";
 import { Container } from "@/components/ui/section";
-import { asMedia, cx } from "@/lib/utils";
-import type { Media, MdImageBlock } from "@/payload-types";
+import { cx } from "@/lib/utils";
+import type { Media, MdImageBlock } from "@/content/types";
 import { Carousel } from "./carousel";
 
 const DEFAULT_ASPECT: Record<string, string> = {
@@ -60,7 +60,7 @@ function Caption({ text, className }: { text?: string | null; className?: string
  * placeholders, so the layout reads right while assets are being made.
  */
 export function ImageSlot({ block, inColumn }: { block: MdImageBlock; inColumn?: boolean }) {
-  const uploaded = (block.images ?? []).map((m) => asMedia(m)).filter((m): m is Media => Boolean(m?.url));
+  const uploaded = (block.images ?? []).filter((m): m is Media => Boolean(m?.url));
   const items: (Media | null)[] = uploaded.length ? uploaded : Array.from({ length: Math.max(1, block.count ?? 1) }, () => null);
   const total = items.length;
   const layout = block.layout ?? "single";
@@ -68,7 +68,7 @@ export function ImageSlot({ block, inColumn }: { block: MdImageBlock; inColumn?:
   if (layout === "full") {
     return (
       <figure>
-        <MediaReveal parallax={12} className="rounded-none bg-graphite" style={{ aspectRatio: ratio(block, items[0]), maxHeight: "100svh", width: "100%" }}>
+        <MediaReveal parallax={0} className="rounded-none bg-graphite" style={{ aspectRatio: ratio(block, items[0]), maxHeight: "100svh", width: "100%" }}>
           <MediaView media={items[0]} sizes="100vw" fallbackTitle={block.caption || block.key} fallbackSubtitle="Image slot" />
         </MediaReveal>
         <Caption text={block.caption} className="px-5 md:px-10" />

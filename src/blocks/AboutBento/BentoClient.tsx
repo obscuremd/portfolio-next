@@ -10,8 +10,8 @@ import { MediaView } from "@/components/media/media-view";
 import { SmartLink } from "@/components/ui/smart-link";
 import { Container, Eyebrow, Section } from "@/components/ui/section";
 import { gsap, motion, ScrollTrigger, useGSAP } from "@/lib/gsap";
-import { asMedia, cx } from "@/lib/utils";
-import type { AboutBentoBlock, Setting } from "@/payload-types";
+import { cx } from "@/lib/utils";
+import type { AboutBentoBlock, Setting } from "@/content/types";
 
 // three.js and the globe data load only in the browser, after the page.
 const World = dynamic(() => import("@/components/three/globe").then((m) => m.World), { ssr: false });
@@ -70,8 +70,8 @@ const ARCS: Position[] = (
 
 export function BentoClient({ block, settings }: { block: AboutBentoBlock; settings: Setting }) {
   const root = useRef<HTMLDivElement>(null);
-  const portrait = asMedia(block.portrait) ?? asMedia(settings.portrait);
-  const currentlyMedia = asMedia(block.currentlyMedia);
+  const portrait = block.portrait ?? settings.portrait;
+  const currentlyMedia = block.currentlyMedia;
   const bio = block.bio || settings.bio;
   const initials = settings.shortName
     .split(" ")

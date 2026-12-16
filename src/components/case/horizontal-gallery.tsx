@@ -3,7 +3,7 @@
 import { useRef } from "react";
 import { MediaView } from "@/components/media/media-view";
 import { gsap, motion, useGSAP } from "@/lib/gsap";
-import type { Media } from "@/payload-types";
+import type { Media } from "@/content/types";
 
 /**
  * Desktop: the section pins and vertical scroll drives the strip sideways,
@@ -67,7 +67,7 @@ export function HorizontalGallery({ images, title }: { images: Media[]; title: s
             const ratio = m.width && m.height ? m.width / m.height : 16 / 10;
             return (
               <figure
-                key={m.id}
+                key={m.url}
                 className="relative shrink-0 overflow-hidden rounded-xl bg-graphite md:h-[68svh]"
                 style={{ aspectRatio: ratio }}
               >

@@ -1,30 +1,58 @@
-import type { DefaultNodeTypes, SerializedLinkNode } from "@payloadcms/richtext-lexical";
-import {
-  type JSXConvertersFunction,
-  LinkJSXConverter,
-  RichText as LexicalRichText,
-} from "@payloadcms/richtext-lexical/react";
-import type { ComponentProps } from "react";
-import { pathFor } from "@/lib/preview";
-import { cx } from "@/lib/utils";
+import { Fragment, type ReactNode } from "react";
+import type { RichTextValue } from "@/content/types";
+import { cx, isExternal } from "@/lib/utils";
 
-/** Internal links in the editor point at a document; turn that into its site URL. */
-function internalDocToHref({ linkNode }: { linkNode: SerializedLinkNode }) {
-  const doc = linkNode.fields.doc;
-  if (!doc) return "#";
-  const slug = typeof doc.value === "object" ? (doc.value as { slug?: string }).slug : undefined;
-  return pathFor(doc.relationTo, slug);
+/** [label](href) links inside a line; everything else is plain text. */
+function inline(text: string): ReactNode[] {
+  const out: ReactNode[] = [];
+  const re = /\[([^\]]+)\]\(([^)\s]+)\)/g;
+  let last = 0;
+  for (const m of text.matchAll(re)) {
+    if (m.index > last) out.push(text.slice(last, m.index));
+    const external = isExternal(m[2]);
+    out.push(
+      <a key={m.index} href={m[2]} {...(external ? { target: "_blank", rel: "noopener noreferrer" } : {})}>
+        {m[1]}
+      </a>,
+    );
+    last = m.index + m[0].length;
+  }
+  if (last < text.length) out.push(text.slice(last));
+  return out;
 }
 
-const converters: JSXConvertersFunction<DefaultNodeTypes> = ({ defaultConverters }) => ({
-  ...defaultConverters,
-  ...LinkJSXConverter({ internalDocToHref }),
-});
-
-type Props = { data: ComponentProps<typeof LexicalRichText>["data"] | null | undefined; className?: string };
-
-/** Lexical rich text from the CMS, styled by `.rich-text` in globals.css. */
-export function RichText({ data, className }: Props) {
+/**
+ * Plain text from src/content, styled by `.rich-text` in globals.css.
+ * Paragraphs are split on blank lines (or given as an array); a paragraph
+ * whose lines all start with "- " becomes a list. Links: [label](href).
+ */
+export function RichText({ data, className }: { data: RichTextValue | null | undefined; className?: string }) {
   if (!data) return null;
-  return <LexicalRichText data={data} converters={converters} className={cx("rich-text", className)} />;
+  const blocks = (Array.isArray(data) ? data : [data]).flatMap((p) => p.split(/\n\s*\n/)).map((p) => p.trim()).filter(Boolean);
+  return (
+    <div className={cx("rich-text", className)}>
+      {blocks.map((block, i) => {
+        const rows = block.split("\n").map((l) => l.trim());
+        if (rows.every((r) => r.startsWith("- "))) {
+          return (
+            <ul key={i}>
+              {rows.map((r, j) => (
+                <li key={j}>{inline(r.slice(2))}</li>
+              ))}
+            </ul>
+          );
+        }
+        return (
+          <p key={i}>
+            {rows.map((r, j) => (
+              <Fragment key={j}>
+                {j > 0 && <br />}
+                {inline(r)}
+              </Fragment>
+            ))}
+          </p>
+        );
+      })}
+    </div>
+  );
 }

@@ -1,4 +1,4 @@
-import type { ImpactRailBlock } from "@/payload-types";
+import type { ImpactRailBlock } from "@/content/types";
 import { RailClient } from "./RailClient";
 
 export function ImpactRail({ block }: { block: ImpactRailBlock }) {

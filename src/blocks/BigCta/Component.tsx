@@ -1,4 +1,4 @@
-import type { BigCtaBlock } from "@/payload-types";
+import type { BigCtaBlock } from "@/content/types";
 import { CtaClient } from "./CtaClient";
 
 export function BigCta({ block }: { block: BigCtaBlock }) {

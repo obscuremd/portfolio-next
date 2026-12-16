@@ -1,36 +1,41 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+Portfolio of Erhenede Daniel. Next.js 16, GSAP and Lenis, no CMS: everything on the site is plain data in src/content.
 
-## Getting Started
-
-First, run the development server:
+Run it
 
 ```bash
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Then open http://localhost:3100.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+Where things live
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+- src/content/projects.ts: the projects. Order here is the order on /work. Each project has its card, case-study sections, credits and an optional APK download.
+- src/content/site.ts: your name, links, nav, experience, and the home page sections from top to bottom.
+- src/content/types.ts: what each field means.
+- public/work/<slug>/: project images, 2400×1500 JPEGs (16:10).
+- The résumé at /resume (and the CV tab on every page) is built from the same data. Only its headline and summary live apart, in `resume` in src/content/site.ts. Each job's `stack` and highlights come from `experience`; `printHighlights` on a job sets how many of them print. Save as PDF prints one A4 page.
+- Share previews (the card LinkedIn, X or WhatsApp shows for a link) are drawn at build time by the opengraph-image.tsx file next to each page, using src/lib/og.tsx. They pick up project titles, subtitles, covers and tags on their own. Set siteUrl in src/content/site.ts if the domain changes, or NEXT_PUBLIC_SITE_URL on the host.
 
-## Learn More
+Add a project
 
-To learn more about Next.js, take a look at the following resources:
+1. Put its images in public/work/<slug>/ (cover.jpg plus a few more).
+2. Copy an existing entry in src/content/projects.ts, change the slug, text and image names.
+3. Set featured: true to show it on the home page.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+Publish a new APK
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+APKs are too big for the repo, so they live on the "builds" release on GitHub and the site links to them.
 
-## Deploy on Vercel
+```bash
+gh release upload builds path/to/App-1.2.apk --clobber
+```
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+Then in src/content/projects.ts update the project's download: filename, size (stat -f %z file.apk), version and sha256 (shasum -a 256 file.apk).
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Check before pushing
+
+```bash
+npm run typecheck && npm run lint && npm run build
+```

@@ -10,8 +10,8 @@ import { SmartLink } from "@/components/ui/smart-link";
 import { Container, Eyebrow, Section } from "@/components/ui/section";
 import { gsap, motion, useGSAP } from "@/lib/gsap";
 import { useMediaQuery } from "@/lib/use-media-query";
-import { asMedia, isVideo } from "@/lib/utils";
-import type { ServicesBlock } from "@/payload-types";
+import { isVideo } from "@/lib/utils";
+import type { ServicesBlock } from "@/content/types";
 
 // three.js loads only in the browser, and only when a card uses a 3D icon.
 const IconsCanvas = dynamic(() => import("@/components/three/service-icons").then((m) => m.IconsCanvas), { ssr: false });
@@ -23,7 +23,7 @@ const GLYPHS = ["{ }", "</>", "◎", "⌘"];
 
 function ServiceCard({ item, index, animate }: { item: Item; index: number; animate: boolean }) {
   const card = useRef<HTMLDivElement>(null);
-  const media = asMedia(item.media);
+  const media = item.media;
   const icon = !media?.url ? ((item.icon as IconKind | null | undefined) ?? null) : null;
   // Shared with the 3D icon: DOM events write it, the render loop reads it.
   const [state] = useState<IconState>(() => ({ hover: 0, x: 0, y: 0, el: null }));
@@ -63,7 +63,7 @@ function ServiceCard({ item, index, animate }: { item: Item; index: number; anim
       onMouseEnter={enter}
       onMouseMove={track}
       onMouseLeave={leave}
-      data-cursor={item.href ? (item.href === "/lab" ? "Open the lab" : "See projects") : undefined}
+      data-cursor={item.href ? "See the work" : undefined}
       className="relative aspect-[4/5] overflow-hidden rounded-xl border border-[var(--line)] bg-[var(--card)]"
     >
       {media?.url ? (
@@ -108,7 +108,7 @@ export function ServicesClient({ block }: { block: ServicesBlock }) {
   const items = block.items ?? [];
   const grid = useRef<HTMLDivElement>(null);
   const animate = !useMediaQuery(motion.reduce);
-  const has3d = items.some((i) => i.icon && !asMedia(i.media)?.url);
+  const has3d = items.some((i) => i.icon && !i.media?.url);
 
   return (
     <Section settings={block.section}>

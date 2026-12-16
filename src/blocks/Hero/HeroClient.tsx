@@ -9,8 +9,8 @@ import { RollButton } from "@/components/ui/roll-button";
 import { Container, Section } from "@/components/ui/section";
 import { gsap, motion, useGSAP } from "@/lib/gsap";
 import { onIntroReady } from "@/lib/intro";
-import { asMedia, isModel, lines } from "@/lib/utils";
-import type { HeroBlock } from "@/payload-types";
+import { isModel, lines } from "@/lib/utils";
+import type { HeroBlock } from "@/content/types";
 
 export function HeroClient({
   block,
@@ -24,7 +24,7 @@ export function HeroClient({
   const root = useRef<HTMLDivElement>(null);
   // One mutable object shared with the 3D scene; GSAP writes, useFrame reads.
   const [control] = useState<SceneControl>(() => ({ scroll: 0, intro: 0 }));
-  const media = asMedia(block.visual?.media);
+  const media = block.visual?.media;
   const kind = block.visual?.kind ?? "procedural";
   const show3d = kind === "procedural" || (kind === "model" && isModel(media));
   const headline = lines(block.headline);

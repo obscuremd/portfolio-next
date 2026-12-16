@@ -1,17 +1,11 @@
-import type { Media } from "@/payload-types";
+import type { Download, Media } from "@/content/types";
 
 export const cx = (...c: (string | false | null | undefined)[]) => c.filter(Boolean).join(" ");
 
-/** Payload relationships are either an id or the populated doc. */
-export function asDoc<T extends { id: number | string }>(value: T | number | string | null | undefined): T | null {
-  return value && typeof value === "object" ? value : null;
-}
+const ext = (m?: Media | null) => (m?.filename ?? m?.url ?? "").split("?")[0].split(".").pop()?.toLowerCase() ?? "";
 
-export const asMedia = (value: Media | number | string | null | undefined) => asDoc<Media>(value);
-
-export const isVideo = (m?: Media | null) => Boolean(m?.mimeType?.startsWith("video/"));
-export const isModel = (m?: Media | null) =>
-  Boolean(m?.mimeType?.startsWith("model/") || m?.filename?.toLowerCase().endsWith(".glb"));
+export const isVideo = (m?: Media | null) => Boolean(m?.mimeType?.startsWith("video/") || ["mp4", "webm", "mov"].includes(ext(m)));
+export const isModel = (m?: Media | null) => Boolean(m?.mimeType?.startsWith("model/") || ext(m) === "glb");
 
 export const isExternal = (href: string) => /^(https?:)?\/\//.test(href) || href.startsWith("mailto:") || href.startsWith("tel:");
 
@@ -28,5 +22,9 @@ export function formatBytes(bytes?: number | null) {
   const i = Math.min(Math.floor(Math.log(bytes) / Math.log(1024)), units.length - 1);
   return `${(bytes / 1024 ** i).toFixed(i ? 1 : 0)} ${units[i]}`;
 }
+
+/** "APK · 27.6 MB · 0.0.5 beta" */
+export const downloadMeta = (d: Download) =>
+  [d.platform === "android" ? "APK" : d.platform, formatBytes(d.size), d.version].filter(Boolean).join(" · ");
 
 export const lines = (text?: string | null) => (text ?? "").split("\n").map((l) => l.trim()).filter(Boolean);

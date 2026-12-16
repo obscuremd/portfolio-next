@@ -6,7 +6,7 @@ import { MediaView } from "@/components/media/media-view";
 import { Magnetic } from "@/components/motion/magnetic";
 import { SmartLink } from "@/components/ui/smart-link";
 import { gsap, motion, SplitText, useGSAP } from "@/lib/gsap";
-import type { Media } from "@/payload-types";
+import type { Media } from "@/content/types";
 import { Clock } from "./clock";
 
 type Link = { label: string; href: string };

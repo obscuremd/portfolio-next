@@ -5,11 +5,12 @@ import { RevealText } from "@/components/motion/reveal-text";
 import { Container, Eyebrow, Section } from "@/components/ui/section";
 import { gsap, motion, ScrollTrigger, useGSAP } from "@/lib/gsap";
 import { cx } from "@/lib/utils";
-import type { Experience, ExperienceTableBlock } from "@/payload-types";
+import type { Experience, ExperienceTableBlock } from "@/content/types";
 
 type Row = {
   key: string;
   cols: [string, string, string];
+  stack?: string[];
   highlights?: string[];
   muted?: boolean;
 };
@@ -24,7 +25,7 @@ function TableRow({ row, index }: { row: Row; index: number }) {
   const ref = useRef<HTMLLIElement>(null);
   const [open, setOpen] = useState(false);
   const { contextSafe } = useGSAP({ scope: ref });
-  const expandable = Boolean(row.highlights?.length);
+  const expandable = Boolean(row.highlights?.length || row.stack?.length);
 
   const enter = contextSafe((e: MouseEvent<HTMLElement>) => {
     if (row.muted) return;
@@ -92,8 +93,17 @@ function TableRow({ row, index }: { row: Row; index: number }) {
       </button>
       {expandable && (
         <div data-panel className="h-0 overflow-hidden">
-          <ul className="grid gap-x-10 gap-y-3 px-2 pb-8 pt-2 md:grid-cols-2 md:pl-[calc(1.2/4.8*100%)]">
-            {row.highlights!.map((h) => (
+          {!!row.stack?.length && (
+            <ul data-hl className="flex flex-wrap gap-1.5 px-2 pt-2 md:pl-[calc(1.2/4.8*100%)]" aria-label="Stack">
+              {row.stack.map((t) => (
+                <li key={t} className="rounded-full border border-[var(--line)] px-2.5 py-1 font-mono text-[10px] uppercase">
+                  {t}
+                </li>
+              ))}
+            </ul>
+          )}
+          <ul className="grid gap-x-10 gap-y-3 px-2 pb-8 pt-4 md:grid-cols-2 md:pl-[calc(1.2/4.8*100%)]">
+            {(row.highlights ?? []).map((h) => (
               <li data-hl key={h} className="flex gap-3 text-[15px] leading-relaxed text-[var(--muted-fg)]">
                 <span className="mt-2.5 size-1.5 shrink-0 rounded-full bg-accent" />
                 {h}
@@ -118,8 +128,9 @@ export function TableClient({
   const list = useRef<HTMLUListElement>(null);
   const rows: Row[] = [
     ...experience.map((e) => ({
-      key: String(e.id),
+      key: e.company,
       cols: [e.company, e.role, e.period] as [string, string, string],
+      stack: e.stack ?? [],
       highlights: e.highlights?.map((h) => h.text) ?? [],
     })),
     ...(block.includeStudies

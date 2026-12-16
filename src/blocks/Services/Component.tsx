@@ -1,4 +1,4 @@
-import type { ServicesBlock } from "@/payload-types";
+import type { ServicesBlock } from "@/content/types";
 import { ServicesClient } from "./ServicesClient";
 
 export function Services({ block }: { block: ServicesBlock }) {

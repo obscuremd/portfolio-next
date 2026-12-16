@@ -7,7 +7,7 @@ import { Container, Eyebrow, Section } from "./section";
 
 type Settings = { theme?: "light" | "dark" | null; spacing?: "default" | "compact" | "none" | null; anchor?: string | null };
 
-/** Big page title (Stokt's "Work ↓") with the intro on the right. Used by /work, /lab and the Page header block. */
+/** Big page title (Stokt's "Work ↓") with the intro on the right. Used by /work, /apps and /about. */
 export function PageTitle({
   title,
   eyebrow,

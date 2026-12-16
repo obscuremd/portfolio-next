@@ -1,10 +1,10 @@
 import Image from "next/image";
-import type { Media } from "@/payload-types";
+import type { Media } from "@/content/types";
 import { cx, isVideo } from "@/lib/utils";
 import { CoverFallback } from "./cover-fallback";
 
 /**
- * Renders a Payload media doc as a filling image or a silent looping video.
+ * Renders an image or a silent looping video that fills its frame.
  * With no media it renders a designed typographic fallback, so empty slots
  * still look intentional while assets are being produced.
  */

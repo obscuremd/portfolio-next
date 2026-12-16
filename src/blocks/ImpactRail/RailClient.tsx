@@ -6,8 +6,8 @@ import { CountUp } from "@/components/motion/count-up";
 import { RevealText } from "@/components/motion/reveal-text";
 import { Container, Eyebrow, Section } from "@/components/ui/section";
 import { Draggable, gsap, motion, useGSAP } from "@/lib/gsap";
-import { asMedia, cx } from "@/lib/utils";
-import type { ImpactRailBlock } from "@/payload-types";
+import { cx } from "@/lib/utils";
+import type { ImpactRailBlock } from "@/content/types";
 
 /**
  * Draggable card rail with inertia (Draggable + InertiaPlugin). Cards sit on a
@@ -79,7 +79,7 @@ export function RailClient({ block }: { block: ImpactRailBlock }) {
         >
           <div ref={track} className="flex w-max gap-4 md:gap-5">
             {items.map((item, i) => {
-              const avatar = asMedia(item.avatar);
+              const avatar = item.avatar;
               return (
                 <article
                   key={item.id ?? i}

@@ -1,8 +1,7 @@
 import Image from "next/image";
 import { Marquee } from "@/components/motion/marquee";
 import { Container, Eyebrow, Section } from "@/components/ui/section";
-import { asMedia } from "@/lib/utils";
-import type { LogoMarqueeBlock } from "@/payload-types";
+import type { LogoMarqueeBlock } from "@/content/types";
 
 export function LogoMarquee({ block }: { block: LogoMarqueeBlock }) {
   const items = block.items ?? [];
@@ -18,7 +17,7 @@ export function LogoMarquee({ block }: { block: LogoMarqueeBlock }) {
       )}
       <Marquee speed={block.speed ?? 40} className="mt-8 md:mt-10">
         {items.map((item, i) => {
-          const logo = asMedia(item.logo);
+          const logo = item.logo;
           const content = logo?.url ? (
             <Image
               src={logo.url}

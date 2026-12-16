@@ -2,12 +2,12 @@
 
 import { useRef } from "react";
 import { RevealText } from "@/components/motion/reveal-text";
-import { MediaReveal } from "@/components/motion/media-reveal";
+import { FadeIn } from "@/components/motion/fade-in";
 import { RollButton } from "@/components/ui/roll-button";
 import { Container, Eyebrow, Section } from "@/components/ui/section";
 import { ProjectCard } from "@/components/work/project-card";
 import { gsap, motion, useGSAP } from "@/lib/gsap";
-import type { FeaturedWorkBlock, Project } from "@/payload-types";
+import type { FeaturedWorkBlock, Project } from "@/content/types";
 
 /**
  * Pinned deck: the stage pins for (cards − 1) viewport heights. Each card rises
@@ -74,9 +74,9 @@ export function StackedWork({ block, projects }: { block: FeaturedWorkBlock; pro
 
       {/* Desktop: pinned stack. */}
       <div ref={stage} className="relative hidden h-svh items-center md:flex">
-        <Container className="relative h-[74svh] max-w-[1400px]">
+        <Container className="relative h-[74svh] max-w-[min(1400px,calc(74svh*1.6_+_5rem))]">
           {projects.map((p, i) => (
-            <div key={p.id} data-card className="absolute inset-0 origin-top will-change-transform" style={{ zIndex: i + 1 }}>
+            <div key={p.slug} data-card className="absolute inset-0 origin-top will-change-transform" style={{ zIndex: i + 1 }}>
               <ProjectCard project={p} index={i} total={projects.length} className="size-full" sizes="(min-width: 1400px) 1400px, 90vw" />
               <div data-shade aria-hidden className="pointer-events-none absolute inset-0 rounded-xl bg-black opacity-0" />
             </div>
@@ -84,13 +84,13 @@ export function StackedWork({ block, projects }: { block: FeaturedWorkBlock; pro
         </Container>
       </div>
 
-      {/* Mobile: a plain list with reveals. */}
-      <Container className="mt-10 flex flex-col gap-4 pb-24 md:hidden">
-        {projects.map((p, i) => (
-          <MediaReveal key={p.id} className="aspect-[4/5] rounded-xl" parallax={0}>
-            <ProjectCard project={p} index={i} total={projects.length} className="size-full" sizes="100vw" />
-          </MediaReveal>
-        ))}
+      {/* Mobile: a plain list, captions under the covers. */}
+      <Container className="mt-10 pb-24 md:hidden">
+        <FadeIn className="flex flex-col gap-12">
+          {projects.map((p, i) => (
+            <ProjectCard key={p.slug} project={p} index={i} total={projects.length} variant="below" sizes="100vw" />
+          ))}
+        </FadeIn>
       </Container>
     </Section>
   );

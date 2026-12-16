@@ -34,7 +34,7 @@ yarn-error.log*
 .env*
 !.env.example
 
-# payload: local database and uploaded files
+# leftovers from the old CMS (portfolio.db, media/) and local APKs (builds/)
 *.db
 *.db-journal
 *.db-wal

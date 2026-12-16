@@ -10,6 +10,7 @@ type Variant = "solid" | "ghost" | "plain";
 /**
  * Button whose label rolls up on hover: two stacked copies of the label slide
  * up together. Colours follow the section theme through currentColor.
+ * With `href` it's a link; with `onClick` and no `href`, a button.
  */
 export function RollButton({
   href,
@@ -20,8 +21,11 @@ export function RollButton({
   className,
   cursor,
   newTab,
+  download,
+  onClick,
+  disabled,
 }: {
-  href: string;
+  href?: string;
   label: string;
   variant?: Variant;
   arrow?: boolean;
@@ -29,8 +33,12 @@ export function RollButton({
   className?: string;
   cursor?: string;
   newTab?: boolean;
+  /** A file to download rather than a page to open. */
+  download?: boolean;
+  onClick?: () => void;
+  disabled?: boolean;
 }) {
-  const root = useRef<HTMLAnchorElement>(null);
+  const root = useRef<HTMLAnchorElement & HTMLButtonElement>(null);
   const { contextSafe } = useGSAP({ scope: root });
 
   const enter = contextSafe(() => {
@@ -48,23 +56,15 @@ export function RollButton({
     plain: "text-[var(--fg)] !px-0",
   };
 
-  return (
-    <SmartLink
-      ref={root}
-      href={href}
-      onMouseEnter={enter}
-      onMouseLeave={leave}
-      onFocus={enter}
-      onBlur={leave}
-      data-cursor={cursor}
-      {...(newTab ? { target: "_blank", rel: "noopener noreferrer" } : {})}
-      className={cx(
-        "inline-flex items-center gap-2 rounded-md font-mono text-[11px] uppercase tracking-tight",
-        size === "lg" ? "h-12 px-6" : "h-10 px-4",
-        styles[variant],
-        className,
-      )}
-    >
+  const classes = cx(
+    "inline-flex items-center gap-2 rounded-md font-mono text-[11px] uppercase tracking-tight",
+    size === "lg" ? "h-12 px-6" : "h-10 px-4",
+    styles[variant],
+    className,
+  );
+
+  const content = (
+    <>
       <span className="relative block overflow-hidden leading-none">
         <span data-roll className="block py-[1px]">
           {label}
@@ -78,6 +78,42 @@ export function RollButton({
           ▶
         </span>
       )}
+    </>
+  );
+
+  if (!href) {
+    return (
+      <button
+        ref={root}
+        type="button"
+        onClick={onClick}
+        disabled={disabled}
+        onMouseEnter={enter}
+        onMouseLeave={leave}
+        onFocus={enter}
+        onBlur={leave}
+        data-cursor={cursor}
+        className={cx(classes, "cursor-pointer disabled:cursor-default disabled:opacity-50")}
+      >
+        {content}
+      </button>
+    );
+  }
+
+  return (
+    <SmartLink
+      ref={root}
+      href={href}
+      onClick={onClick}
+      onMouseEnter={enter}
+      onMouseLeave={leave}
+      onFocus={enter}
+      onBlur={leave}
+      data-cursor={cursor}
+      {...(download ? { download: "" } : newTab ? { target: "_blank", rel: "noopener noreferrer" } : {})}
+      className={classes}
+    >
+      {content}
     </SmartLink>
   );
 }

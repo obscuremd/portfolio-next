@@ -10,8 +10,8 @@ import { RollButton } from "@/components/ui/roll-button";
 import { Container, Eyebrow } from "@/components/ui/section";
 import { useTransitionNavigate } from "@/components/providers/transition";
 import { gsap, motion, ScrollTrigger, useGSAP } from "@/lib/gsap";
-import { asDoc, asMedia, cx } from "@/lib/utils";
-import type { Build, Experience, Setting } from "@/payload-types";
+import { cx } from "@/lib/utils";
+import type { Experience, Setting } from "@/content/types";
 
 type Chapter = { id: string; label: string };
 
@@ -23,8 +23,7 @@ type Chapter = { id: string; label: string };
 export function AboutClient({ settings: s, experience }: { settings: Setting; experience: Experience[] }) {
   const root = useRef<HTMLDivElement>(null);
   const navigate = useTransitionNavigate();
-  const portrait = asMedia(s.portrait);
-  const resume = asDoc<Build>(s.resume);
+  const portrait = s.portrait;
   const initials = s.shortName
     .split(" ")
     .map((w) => w[0])
@@ -122,7 +121,7 @@ export function AboutClient({ settings: s, experience }: { settings: Setting; ex
             </div>
             <div className="mt-6 flex flex-wrap gap-2">
               <RollButton href={`mailto:${s.email}`} label="Email me" />
-              {resume?.url && <RollButton href={resume.url} label="Résumé" variant="ghost" />}
+              {s.resumeUrl && <RollButton href={s.resumeUrl} label="Résumé" variant="ghost" download={s.resumeUrl.endsWith(".pdf")} />}
             </div>
 
             <nav aria-label="On this page" className="mt-10 hidden border-t border-[var(--line)] pt-5 md:block">
@@ -162,7 +161,7 @@ export function AboutClient({ settings: s, experience }: { settings: Setting; ex
               <Eyebrow>Experience</Eyebrow>
               <div className="mt-8 space-y-14">
                 {experience.map((job) => (
-                  <article key={job.id} data-job>
+                  <article key={job.company} data-job>
                     <div data-job-rule className="h-px origin-left bg-[var(--line)]" />
                     <div className="mt-6 grid gap-4 md:grid-cols-7">
                       <p data-job-line className="font-mono text-[11px] uppercase text-[var(--muted-fg)] md:col-span-2">
@@ -181,6 +180,15 @@ export function AboutClient({ settings: s, experience }: { settings: Setting; ex
                         <p data-job-line className="mt-1 text-[var(--muted-fg)]">
                           {job.company}
                         </p>
+                        {!!job.stack?.length && (
+                          <ul data-job-line className="mt-4 flex flex-wrap gap-1.5" aria-label="Stack">
+                            {job.stack.map((t) => (
+                              <li key={t} className="rounded-full border border-[var(--line)] px-2.5 py-1 font-mono text-[10px] uppercase">
+                                {t}
+                              </li>
+                            ))}
+                          </ul>
+                        )}
                         {!!job.highlights?.length && (
                           <ul className="mt-5 space-y-2">
                             {job.highlights.map((h, i) => (
@@ -219,9 +227,9 @@ export function AboutClient({ settings: s, experience }: { settings: Setting; ex
               <FadeIn className="mt-8 grid gap-4 sm:grid-cols-2">
                 {s.skills.map((sk, i) => (
                   <div key={sk.id ?? i} className="rounded-xl border border-[var(--line)] bg-[var(--card)] p-6">
-                    <div className="flex items-start justify-between gap-4">
+                    <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
                       <p className="text-h3 font-medium">{sk.title}</p>
-                      {sk.tool && <span className="font-mono text-[10px] uppercase text-[var(--muted-fg)]">{sk.tool}</span>}
+                      {sk.tool && <span className="whitespace-nowrap font-mono text-[10px] uppercase text-[var(--muted-fg)]">{sk.tool}</span>}
                     </div>
                     {sk.body && <p className="mt-3 text-[15px] text-[var(--muted-fg)]">{sk.body}</p>}
                   </div>

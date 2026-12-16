@@ -9,7 +9,7 @@ export default function NotFound() {
         <h1 className="mt-4 text-display font-medium">
           Lost<span className="text-accent">.</span>
         </h1>
-        <p className="mt-6 max-w-md text-[var(--muted-fg)]">This page moved, was never published, or is still a draft.</p>
+        <p className="mt-6 max-w-md text-[var(--muted-fg)]">This page moved, or never existed.</p>
         <div className="mt-8 flex gap-2">
           <RollButton href="/" label="Back home" />
           <RollButton href="/work" label="See the work" variant="ghost" />

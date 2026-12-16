@@ -6,7 +6,7 @@ import { RollButton } from "@/components/ui/roll-button";
 import { Container, Eyebrow, Section } from "@/components/ui/section";
 import { gsap, motion, ScrollTrigger, SplitText, useGSAP } from "@/lib/gsap";
 import { lines } from "@/lib/utils";
-import type { BigCtaBlock } from "@/payload-types";
+import type { BigCtaBlock } from "@/content/types";
 
 /** Giant type whose characters are scrubbed into place by scroll; the asterisk spins with scroll speed. */
 export function CtaClient({ block }: { block: BigCtaBlock }) {

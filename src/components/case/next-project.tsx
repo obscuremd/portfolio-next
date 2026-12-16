@@ -2,8 +2,7 @@ import { MediaView } from "@/components/media/media-view";
 import { MediaReveal } from "@/components/motion/media-reveal";
 import { Container, Eyebrow, Section } from "@/components/ui/section";
 import { SmartLink } from "@/components/ui/smart-link";
-import { asMedia } from "@/lib/utils";
-import type { Project } from "@/payload-types";
+import type { Project } from "@/content/types";
 
 /** The whole block is one link to the next case study. */
 export function NextProject({ project }: { project: Project }) {
@@ -22,9 +21,9 @@ export function NextProject({ project }: { project: Project }) {
               →
             </span>
           </div>
-          <MediaReveal className="mt-10 aspect-[21/9] rounded-xl bg-graphite" parallax={14}>
+          <MediaReveal className="mt-10 aspect-[16/10] rounded-xl bg-graphite md:aspect-[2/1]" parallax={0}>
             <MediaView
-              media={asMedia(project.coverVideo) ?? asMedia(project.cover)}
+              media={project.coverVideo ?? project.cover}
               fallbackTitle={project.title}
               fallbackSubtitle={project.subtitle}
             />

@@ -1,8 +1,7 @@
+import type { ExperienceTableBlock } from "@/content/types";
 import { getExperience, getSettings } from "@/lib/data";
-import type { ExperienceTableBlock } from "@/payload-types";
 import { TableClient } from "./TableClient";
 
-export async function ExperienceTable({ block }: { block: ExperienceTableBlock }) {
-  const [experience, settings] = await Promise.all([getExperience(), getSettings()]);
-  return <TableClient block={block} experience={experience} studies={settings.studies ?? []} />;
+export function ExperienceTable({ block }: { block: ExperienceTableBlock }) {
+  return <TableClient block={block} experience={getExperience()} studies={getSettings().studies ?? []} />;
 }

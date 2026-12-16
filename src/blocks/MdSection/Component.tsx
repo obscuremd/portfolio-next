@@ -1,5 +1,5 @@
 import { Fragment, type ReactNode } from "react";
-import { ImageSlot } from "@/components/markdown/image-slot";
+import { ImageSlot } from "@/components/case/image-slot";
 import { FadeIn } from "@/components/motion/fade-in";
 import { Marquee } from "@/components/motion/marquee";
 import { RevealText } from "@/components/motion/reveal-text";
@@ -7,7 +7,7 @@ import { RichText } from "@/components/rich-text";
 import { RollButton } from "@/components/ui/roll-button";
 import { Container, Eyebrow, Section } from "@/components/ui/section";
 import { cx } from "@/lib/utils";
-import type { MdButtonBlock, MdSectionBlock } from "@/payload-types";
+import type { MdButtonBlock, MdSectionBlock } from "@/content/types";
 
 type Body = NonNullable<MdSectionBlock["body"]>[number];
 
