@@ -70,11 +70,14 @@ export type ServicesBlock = BlockBase & {
   items?:
     | {
         title: string;
+        /** The tools, as one line: "React · Next.js · Angular". */
         tool?: string | null;
         body?: string | null;
-        /** Real-time 3D icon, shown when there's no media. */
-        icon?: "design" | "code" | "game" | null;
-        media?: Media | null;
+        /** What you get, a few words each. */
+        deliverables?: string[] | null;
+        /** Slug of the project that shows this work: its cover fills the preview and the row links to its case study. */
+        project?: string | null;
+        /** Overrides the link to the project's case study. */
         href?: string | null;
         id?: string | null;
       }[]
